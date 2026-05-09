@@ -1,0 +1,58 @@
+<div class="modal-overlay" (click)="cancelled.emit()">
+  <div class="form-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ isEdit ? 'Edit User' : 'Add New User' }}</h2>
+      <button class="close-btn" (click)="cancelled.emit()">
+        <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+      </button>
+    </div>
+
+    <div class="error-banner" *ngIf="error">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+      {{ error }}
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="form-row">
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" formControlName="name" placeholder="John Doe"
+                 [class.invalid]="form.get('name')?.touched && form.get('name')?.invalid" />
+          <span class="field-error" *ngIf="form.get('name')?.touched && form.get('name')?.errors?.['required']">Name is required</span>
+        </div>
+        <div class="field">
+          <label>Email Address</label>
+          <input type="email" formControlName="email" placeholder="john@example.com"
+                 [class.invalid]="form.get('email')?.touched && form.get('email')?.invalid" />
+          <span class="field-error" *ngIf="form.get('email')?.touched && form.get('email')?.errors?.['required']">Email is required</span>
+          <span class="field-error" *ngIf="form.get('email')?.touched && form.get('email')?.errors?.['email']">Enter a valid email</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Role</label>
+          <select formControlName="role">
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>{{ isEdit ? 'New Password (leave blank to keep)' : 'Password' }}</label>
+          <input type="password" formControlName="password" placeholder="••••••••"
+                 [class.invalid]="form.get('password')?.touched && form.get('password')?.invalid" />
+          <span class="field-error" *ngIf="form.get('password')?.touched && form.get('password')?.errors?.['required']">Password is required</span>
+          <span class="field-error" *ngIf="form.get('password')?.touched && form.get('password')?.errors?.['minlength']">Min 4 characters</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" (click)="cancelled.emit()">Cancel</button>
+        <button type="submit" class="btn-submit" [disabled]="loading || form.invalid">
+          <span *ngIf="!loading">{{ isEdit ? 'Save Changes' : 'Create User' }}</span>
+          <span *ngIf="loading" class="spinner"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

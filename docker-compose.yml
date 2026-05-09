@@ -1,0 +1,57 @@
+version: "3.9"
+
+services:
+  # ── Angular Frontend ─────────────────────────────────────────────────────────
+  frontend:
+    image: ${DOCKER_USERNAME:-yourdockerhub}/loginuser-frontend:${IMAGE_TAG:-latest}
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: loginuser-frontend
+    restart: unless-stopped
+    ports:
+      - "4200:80"
+    networks:
+      - loginuser-net
+    depends_on:
+      - backend
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ── Node.js Backend ───────────────────────────────────────────────────────────
+  backend:
+    image: ${DOCKER_USERNAME:-yourdockerhub}/loginuser-backend:${IMAGE_TAG:-latest}
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: loginuser-backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DB_PATH=/app/data/loginuser.db
+    volumes:
+      - sqlite-data:/app/data
+    networks:
+      - loginuser-net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+# ── Named Volumes ─────────────────────────────────────────────────────────────
+volumes:
+  sqlite-data:
+    driver: local
+
+# ── Bridge Network ─────────────────────────────────────────────────────────────
+networks:
+  loginuser-net:
+    driver: bridge
+    name: loginuser-network
